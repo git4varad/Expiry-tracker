@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery Expiry Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🛒 Smart Grocery Tracker</h1>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-page="add-item">Add Item</a></li>
+                <li><a href="#" class="nav-link" data-page="dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Page Section -->
+    <section id="home" class="page-section active">
+        <div class="container">
+            <div class="hero">
+                <h1 class="hero-title">Smart Grocery Expiry Tracker</h1>
+                <p class="hero-description">
+                    Keep track of your grocery items and their expiry dates to reduce food waste. 
+                    Get smart warnings before items expire and manage your pantry efficiently.
+                </p>
+            </div>
+
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>Track Expiry Dates</h3>
+                    <p>Easily add and monitor expiry dates for all your grocery items in one place.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚠️</div>
+                    <h3>Smart Warnings</h3>
+                    <p>Get notified when items are about to expire so you can use them in time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">♻️</div>
+                    <h3>Reduce Food Waste</h3>
+                    <p>Help the environment by reducing food waste through better tracking and planning.</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="showPage('add-item')">Add New Item</button>
+                <button class="btn btn-secondary" onclick="showPage('dashboard')">View Dashboard</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Item Page Section -->
+    <section id="add-item" class="page-section">
+        <div class="container">
+            <h2 class="page-title">Add Grocery Item</h2>
+            
+            <form id="item-form" class="item-form">
+                <div class="form-group">
+                    <label for="item-name">Grocery Item Name *</label>
+                    <input type="text" id="item-name" name="itemName" required placeholder="e.g., Milk, Bread, Tomatoes">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select a category</option>
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Packaged Food">Packaged Food</option>
+                        <option value="Bakery">Bakery</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase-date">Purchase Date *</label>
+                    <input type="date" id="purchase-date" name="purchaseDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiry-date">Expiry Date *</label>
+                    <div class="expiry-input-group">
+                        <input type="date" id="expiry-date" name="expiryDate" required>
+                        <button type="button" class="btn btn-scan" id="scan-btn">📷 Scan Expiry Date</button>
+                    </div>
+                    <small class="form-hint">Click "Scan Expiry Date" to use your camera and automatically detect the expiry date</small>
+                </div>
+
+                <div id="scan-result" class="scan-result hidden"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Dashboard Page Section -->
+    <section id="dashboard" class="page-section">
+        <div class="container">
+            <h2 class="page-title">Dashboard</h2>
+
+            <!-- Statistics Cards -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <h3 id="total-items">0</h3>
+                        <p>Total Items</p>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="expiring-soon">0</h3>
+                        <p>Expiring Soon</p>
+                    </div>
+                </div>
+                <div class="stat-card expired">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-info">
+                        <h3 id="expired-count">0</h3>
+                        <p>Expired</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="table-container">
+                <table id="items-table" class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Purchase Date</th>
+                            <th>Expiry Date</th>
+                            <th>Days Remaining</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                        <!-- Items will be dynamically inserted here -->
+                    </tbody>
+                </table>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📭</div>
+                    <h3>No items added yet</h3>
+                    <p>Start tracking your groceries by adding your first item!</p>
+                    <button class="btn btn-primary" onclick="showPage('add-item')">Add Your First Item</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Camera Modal -->
+    <div id="camera-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Scan Expiry Date</h3>
+                <button class="modal-close" id="close-camera">&times;</button>
+            </div>
+            <div class="modal-body">
+                <video id="camera-video" autoplay playsinline></video>
+                <canvas id="camera-canvas" class="hidden"></canvas>
+                <div id="camera-controls" class="camera-controls">
+                    <button class="btn btn-primary" id="capture-btn">Capture Photo</button>
+                    <button class="btn btn-secondary" id="cancel-camera">Cancel</button>
+                </div>
+                <div id="processing-status" class="processing-status hidden">
+                    <p>Processing image... Please wait.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
